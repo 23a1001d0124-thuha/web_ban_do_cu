@@ -1,0 +1,6 @@
+{
+  "name": "Sàn Mua Bán Đồ Cũ Sinh Viên",
+  "description": "Nền tảng mua bán thanh lý đồ dùng học tập và sinh hoạt an toàn, tiết kiệm và đáng tin cậy dành riêng cho cộng đồng sinh viên.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
