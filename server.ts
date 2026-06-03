@@ -586,6 +586,13 @@ app.post("/api/items", (req: Request, res: Response) => {
 // Delete listing
 app.delete("/api/items/:id", (req: Request, res: Response) => {
   const { id } = req.params;
+  const isDefaultSeedItem = id.startsWith("item-e") || (id.startsWith("item-") && id.length < 10);
+  
+  if (isDefaultSeedItem) {
+    // Keep seed items to ensure the live app always has gorgeous hardcoded items
+    return res.json({ success: true, message: "Đã giả lập mua thành công sản phẩm hệ thống." });
+  }
+
   const initialLength = activeItems.length;
   activeItems = activeItems.filter(item => item.id !== id);
   if (activeItems.length < initialLength) {

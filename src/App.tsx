@@ -11,9 +11,122 @@ import CartModal from "./components/CartModal";
 import InvoiceModal from "./components/InvoiceModal";
 import { HelpCircle, Star, ShieldCheck, Sparkles, MessageSquare, Tag, LayoutGrid, Eye, ArrowLeft, X, Heart } from "lucide-react";
 
+const INITIAL_SEED_ITEMS: Item[] = [
+  {
+    id: "item-e1",
+    title: "Bàn phím cơ Dareu EK87 màu Hồng (Blue Switch)",
+    description: "Bàn phím cơ cũ của hãng Dareu huyền thoại, phím gõ nảy lách cách cực sướng tay, hệ thống LED màu rực rỡ buổi tối chiến game hay gõ code không sợ tối. Mọi phím bấm vẫn nhạy, còn đầy đủ hộp chống bụi. Do đổi sang bàn phím không tiếng ồn để tránh làm phiền bạn chung phòng trọ nên thanh lý.",
+    price: 220000,
+    originalPrice: 650000,
+    category: "technology",
+    condition: "good",
+    image: "https://images.unsplash.com/photo-1587829741301-dc798b83add3?w=600&auto=format&fit=crop&q=60",
+    creatorId: "user-4",
+    creatorName: "Nguyễn Trung Đức (ĐH Công Nghệ)",
+    creatorAvatar: "https://api.dicebear.com/7.x/pixel-art/svg?seed=KeyboardKing",
+    isVerifiedCreator: true,
+    createdAt: new Date().toISOString(),
+    aiEvaluation: {
+      isPriceReasonable: true,
+      estimatedMarketPrice: 280000,
+      aiComments: "Bàn phím Dareu EK87 là phân khúc quốc dân cho sinh viên học tập và giải trí. Với mức giá 220.000đ, rẻ hơn hẳn 66% so với mua mới, đây là sự lựa chọn hời tuyệt đối nếu bạn không ngại tiếng clicky của blue switch.",
+      schoolSuitabilityScore: 94,
+      tags: ["Bàn phím cơ", "Dareu EK87", "Đồ công nghệ", "Sinh viên CNTT"]
+    }
+  },
+  {
+    id: "item-2",
+    title: "Bộ Giáo trình Kinh tế Vĩ mô + Sách bài tập NEU",
+    description: "Combo 2 cuốn Giáo trình Kinh tế Vĩ mô và Sách bài tập của ĐH Kinh tế Quốc dân. Sách mình giữ kỹ, còn mới tầm 95%, không viết bút mực vẽ bậy bạ. Mình sẽ tặng kèm bộ tài liệu tóm tắt công thức học tủ cực kỳ dễ thuộc và bộ đề thi các năm trước để ôn tập nhanh qua môn.",
+    price: 45000,
+    originalPrice: 110000,
+    category: "educational",
+    condition: "like_new",
+    image: "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=600&auto=format&fit=crop&q=60",
+    creatorId: "user-3",
+    creatorName: "Nguyễn Thùy Linh (ĐH Ngoại Thương)",
+    creatorAvatar: "https://api.dicebear.com/7.x/pixel-art/svg?seed=LinhKute",
+    isVerifiedCreator: true,
+    createdAt: new Date().toISOString(),
+    aiEvaluation: {
+      isPriceReasonable: true,
+      estimatedMarketPrice: 50000,
+      aiComments: "Tiết kiệm gần 60% so với mua mới. Việc tặng kèm đề thi cũ và tóm tắt công thức giúp tối ưu hóa việc học tập của sinh viên. Đảm bảo vượt qua bài thi kinh tế vĩ mô điểm cao.",
+      schoolSuitabilityScore: 99,
+      tags: ["Kinh tế vĩ mô", "Giáo trình", "Sách NEU", "FTU", "Ôn thi Học kỳ"]
+    }
+  },
+  {
+    id: "item-e2",
+    title: "Xe máy Wave Alpha 110cc có giấy tờ chính chủ Ký túc xá",
+    description: "Xe Wave Alpha màu xanh chính chủ của mẹ mua cho đi học, bảo dưỡng định kỳ 2 tháng một lần tại Head Honda, xích líp mới thay đi siêu nhẹ và cực kỳ tiết kiệm xăng (ầm tầm 1.8 lít/100km). Xe có xước vết nhẹ hai bên hông lúc gửi bãi xe trường. Phù hợp cho bạn nào đi học xa hoặc đi làm thêm tối.",
+    price: 8900000,
+    originalPrice: 19500000,
+    category: "transport",
+    condition: "good",
+    image: "https://images.unsplash.com/photo-1558981806-ec527fa84c39?w=600&auto=format&fit=crop&q=60",
+    creatorId: "user-5",
+    creatorName: "Phạm Minh Hoàng (Đại học Bách Khoa)",
+    creatorAvatar: "https://api.dicebear.com/7.x/pixel-art/svg?seed=Rider99",
+    isVerifiedCreator: true,
+    createdAt: new Date().toISOString(),
+    aiEvaluation: {
+      isPriceReasonable: true,
+      estimatedMarketPrice: 9500000,
+      aiComments: "Wave Alpha cũ giữ giá tốt và siêu tiết kiệm xăng cho sinh viên đi học/chạy xe công nghệ. Giấy tờ chính chủ giúp sang tên an tâm tuyệt đối. Giá này cực rẻ so với đại lý đồ cũ ngoài phố.",
+      schoolSuitabilityScore: 97,
+      tags: ["Wave Alpha", "Xe Máy Cũ", "Honda", "Đi Học Giao Thông"]
+    }
+  },
+  {
+    id: "item-7",
+    title: "Tủ lạnh mini Aqua 90L chạy êm cực tiết kiệm điện",
+    description: "Tủ lạnh mini dung tích 90 lít thương hiệu Aqua cực bền cho phòng trọ sinh viên. Tủ chia 3 ngăn rộng, có hộc tủ đông làm đá nhanh và hộc rau củ quả dưới cùng. Máy chạy êm không gây tiếng ồn lúc ngủ trọ. Mình chuẩn bị dọn về ký túc xá không được dùng tủ lạnh nên thanh lý rẻ.",
+    price: 1200000,
+    originalPrice: 3100000,
+    category: "household",
+    condition: "good",
+    image: "https://images.unsplash.com/photo-1571175486667-5a77071d541a?w=600&auto=format&fit=crop&q=60",
+    creatorId: "user-8",
+    creatorName: "Đỗ Hải Yến (Đại học Quốc gia)",
+    creatorAvatar: "https://api.dicebear.com/7.x/pixel-art/svg?seed=YenYen",
+    isVerifiedCreator: true,
+    createdAt: new Date().toISOString(),
+    aiEvaluation: {
+      isPriceReasonable: true,
+      estimatedMarketPrice: 1350000,
+      aiComments: "Dòng tủ lạnh Aqua 90L là sản phẩm quốc dân của phòng trọ sinh viên vì nhỏ gọn và tốn cực ít điện (khoảng 0.6 chữ điện/ngày). Giá thanh lý 1.2 triệu tiết kiệm hơn nửa chi phí mua sắm.",
+      schoolSuitabilityScore: 98,
+      tags: ["Tủ lạnh mini", "Aqua 90L", "Phòng trọ sinh viên", "Thiết bị điện lạnh"]
+    }
+  },
+  {
+    id: "item-10",
+    title: "Chuột không dây quốc dân Logitech Pebble M350 mỏng nhẹ",
+    description: "Chuột không dây dẹt Logitech Pebble M350 thiết kế cực kỳ hiện đại, thời trang và siêu mỏng dẹt dễ cho vào bao đựng chống sốc laptop. Nút click im lặng tuyệt đối (Silent touch) thích hợp ngồi gõ bài trong giảng đường hay thư viện yên tĩnh không sợ người khác dòm ngó. Kết nối Bluetooth hoặc qua USB Receiver đều nhạy cả.",
+    price: 170000,
+    originalPrice: 450000,
+    category: "technology",
+    condition: "like_new",
+    image: "https://images.unsplash.com/photo-1615663245857-ac93bb7c39e7?w=600&auto=format&fit=crop&q=60",
+    creatorId: "user-11",
+    creatorName: "Hồ Quốc Đạt (ĐH FPT)",
+    creatorAvatar: "https://api.dicebear.com/7.x/pixel-art/svg?seed=DatMouse",
+    isVerifiedCreator: true,
+    createdAt: new Date().toISOString(),
+    aiEvaluation: {
+      isPriceReasonable: true,
+      estimatedMarketPrice: 200000,
+      aiComments: "Bản màu trắng ngà thanh lịch, chống click rát tai, độ nhạy cao. Giá bán lại chỉ 170k rẻ bằng bát phở gộp vài cử ăn sáng rất đáng để sắm sửa học tập chuyên nghiệp.",
+      schoolSuitabilityScore: 97,
+      tags: ["Chuột không dây", "Logitech Pebble", "Silent Mouse", "Học văn phòng", "Thiết bị ngoại vi"]
+    }
+  }
+];
+
 export default function App() {
   // State elements
-  const [items, setItems] = useState<Item[]>([]);
+  const [items, setItems] = useState<Item[]>(INITIAL_SEED_ITEMS);
   const [wantedItems, setWantedItems] = useState<WantedItem[]>([]);
   const [chats, setChats] = useState<Chat[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
@@ -57,10 +170,13 @@ export default function App() {
       const res = await fetch("/api/items");
       if (res.ok) {
         const data = await res.json();
-        setItems(data);
+        setItems(data && data.length > 0 ? data : INITIAL_SEED_ITEMS);
+      } else {
+        setItems(INITIAL_SEED_ITEMS);
       }
     } catch (e) {
       console.error("Failed to load used listings:", e);
+      setItems(INITIAL_SEED_ITEMS);
     }
   };
 
