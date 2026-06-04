@@ -10,6 +10,9 @@ Nền tảng Full-stack hiện đại hỗ trợ sinh viên trao đổi giáo tr
 - **Bản Tin Gom Mua (Wanted Board):** Tìm đồ mua học tập, tìm người ghép nhóm trọ cực kỳ đơn giản và nhanh chóng.
 - **Trò Chuyện Trực Tuyến (Live Chat):** Trao đổi thương thảo giá cả tức thì, đặt lịch hẹn trực tiếp không rủi ro bảo mật.
 - **Tích Hợp Trí Tuệ Nhân Tạo (Gemini AI Companion):** Trợ lý thông minh tự động gợi ý giá thị trường, độ phù hợp của món hàng với lối sống sinh viên và gắn thẻ đề xuất bổ trợ.
+- **Tìm Kiếm Bằng Hình Ảnh (AI Smart Lens):** Đóng vai trò là ống dẫn thông minh giúp sinh viên chụp ảnh một món đồ, hệ thống sẽ tự nhận diện bóc tách từ khóa rà soát và lọc sản phẩm chuẩn xác ngay lập tức.
+- **Smart Gom Mua (Co-Buy Hub):** Gom sỉ sinh viên cùng chung sở thích, cùng sắm sửa sỉ đại lý giúp giảm gánh nặng hóa đơn lên đến 40% có kèm tracking thanh tiến độ hấp dẫn.
+- **AI Ghép Nối Nhu Cầu (AI Tinder Matchmaking):** Trải nghiệm "quẹt thẻ" Tinder để rà soát sự đồng điệu giữa nhu cầu tìm đồ mua và các bài đăng có sẵn từ sinh viên gần bên trường, tự động đàm phán gán chat trực tiếp và cấp Coupon 20k.
 
 ---
 

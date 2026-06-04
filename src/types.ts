@@ -80,3 +80,41 @@ export interface WantedItem {
   isVerifiedStudent: boolean;
   createdAt: string;
 }
+
+export interface CoBuyItem {
+  id: string;
+  title: string;
+  description: string;
+  price: number;
+  originalPrice: number;
+  discountPrice: number;
+  targetMembers: number;
+  currentMembers: number;
+  joinedUserIds: string[];
+  category: CategoryType;
+  creatorName: string;
+  creatorAvatar: string;
+  image: string;
+  createdAt: string;
+  status: "active" | "completed";
+}
+
+export interface MatchResult {
+  id: string;
+  buyerName: string;
+  buyerAvatar: string;
+  buyerId: string;
+  sellerName: string;
+  sellerAvatar: string;
+  sellerId: string;
+  wantedItemTitle: string;
+  wantedItemDesc: string;
+  sellingItemId?: string;
+  sellingItemTitle: string;
+  sellingItemImage: string;
+  sellingItemPrice: number;
+  category: CategoryType;
+  matchScore: number;
+  aiReason: string;
+}
+

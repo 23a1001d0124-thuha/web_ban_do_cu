@@ -1,4 +1,4 @@
-import { ShieldCheck, Search, MessageSquare, Plus, GraduationCap, Coins, ShoppingCart } from "lucide-react";
+import { ShieldCheck, Search, MessageSquare, Plus, GraduationCap, Coins, ShoppingCart, Camera } from "lucide-react";
 import { UserProfile } from "../types";
 
 interface HeaderProps {
@@ -13,6 +13,7 @@ interface HeaderProps {
   chatsCount: number;
   cartCount: number;
   onOpenCart: () => void;
+  onOpenCameraModal?: () => void;
 }
 
 export default function Header({
@@ -26,7 +27,8 @@ export default function Header({
   setActiveTab,
   chatsCount,
   cartCount,
-  onOpenCart
+  onOpenCart,
+  onOpenCameraModal
 }: HeaderProps) {
   return (
     <header className="sticky top-0 z-40 w-full border-b border-gray-100 bg-white/90 backdrop-blur-md">
@@ -69,18 +71,28 @@ export default function Header({
                   placeholder="Tìm giáo trình, laptop, quạt, bàn học..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full rounded-2xl border border-gray-200 bg-gray-50 py-2 pl-10 pr-10 text-sm text-gray-900 placeholder:text-gray-400 focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-1 focus:ring-indigo-500 transition-all font-medium"
+                  className="w-full rounded-2xl border border-gray-200 bg-gray-50 py-2 pl-10 pr-16 text-sm text-gray-900 placeholder:text-gray-400 focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-1 focus:ring-indigo-500 transition-all font-medium"
                 />
-                {searchTerm && (
+                <div className="absolute inset-y-0 right-0 flex items-center pr-3 gap-2">
+                  {searchTerm && (
+                    <button
+                      type="button"
+                      onClick={() => setSearchTerm("")}
+                      className="text-gray-400 hover:text-gray-700 transition-all cursor-pointer font-bold text-sm px-1 animate-fade-in"
+                      title="Xóa tìm kiếm"
+                    >
+                      ×
+                    </button>
+                  )}
                   <button
                     type="button"
-                    onClick={() => setSearchTerm("")}
-                    className="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400 hover:text-gray-700 transition-all cursor-pointer font-bold text-sm"
-                    title="Xóa tìm kiếm"
+                    onClick={onOpenCameraModal}
+                    className="text-gray-400 hover:text-indigo-600 transition-colors cursor-pointer p-1"
+                    title="Tìm kiếm bằng hình ảnh (AI)"
                   >
-                    ×
+                    <Camera className="h-5 w-5 text-indigo-500 hover:scale-115 transition-transform" />
                   </button>
-                )}
+                </div>
               </div>
               <button
                 type="submit"
@@ -244,18 +256,28 @@ export default function Header({
                 placeholder="Bạn cần tìm laptop, đồ phòng trọ, sách..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full rounded-xl border border-gray-200 bg-gray-50 py-2 pl-9 pr-8 text-xs font-medium text-gray-900 focus:bg-white focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                className="w-full rounded-xl border border-gray-200 bg-gray-50 py-2 pl-9 pr-14 text-xs font-medium text-gray-900 focus:bg-white focus:outline-none focus:ring-1 focus:ring-indigo-500"
               />
-              {searchTerm && (
+              <div className="absolute inset-y-0 right-0 flex items-center pr-2.5 gap-2">
+                {searchTerm && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchTerm("")}
+                    className="text-gray-400 hover:text-gray-700 transition-all cursor-pointer font-bold px-1"
+                    title="Xóa"
+                  >
+                    ×
+                  </button>
+                )}
                 <button
                   type="button"
-                  onClick={() => setSearchTerm("")}
-                  className="absolute inset-y-0 right-0 flex items-center pr-2.5 text-gray-400 hover:text-gray-700 transition-all cursor-pointer font-bold"
-                  title="Xóa"
+                  onClick={onOpenCameraModal}
+                  className="text-gray-400 hover:text-indigo-500 transition-colors cursor-pointer p-0.5"
+                  title="Tìm kiếm bằng hình ảnh (AI)"
                 >
-                  ×
+                  <Camera className="h-4.5 w-4.5 text-indigo-500" />
                 </button>
-              )}
+              </div>
             </div>
             <button
               type="submit"

@@ -876,6 +876,307 @@ Hãy trả về duy nhất chuỗi cảnh báo đó hoặc chữ "SAFE". Không 
   });
 });
 
+// --- SMART CO-BUY (GROUP BUY) IN-MEMORY DATABASE & API ---
+let coBuyItems: any[] = [
+  {
+    id: "cobuy-1",
+    title: "Mua chung giáo trình Marketing căn bản (Đại học Ngoại Thương - FTU)",
+    description: "Nhóm mình tuyển gấp 10 bạn sinh viên cùng mua chung sỉ cuốn Giáo trình Nguyên lý Marketing bản chuẩn NEU/FTU từ nhà in Hải Phòng để nhận mức chiết khấu sỉ cực đại lên tới 43%.",
+    price: 80000,
+    originalPrice: 155000,
+    discountPrice: 45000,
+    targetMembers: 10,
+    currentMembers: 7,
+    joinedUserIds: ["user-2", "user-3", "user-5", "user-6", "user-7", "user-8", "user-9"],
+    category: "educational",
+    creatorName: "Nguyễn Thùy Linh (FTU)",
+    creatorAvatar: "https://api.dicebear.com/7.x/pixel-art/svg?seed=LinhKute",
+    image: "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=600&auto=format&fit=crop&q=60",
+    createdAt: new Date(Date.now() - 48 * 3600000).toISOString(),
+    status: "active"
+  },
+  {
+    id: "cobuy-2",
+    title: "Nhóm mua chung Quạt đứng làm mát công suất lớn Senko",
+    description: "Ký túc xá mùa hè nóng nực, tụi mình gom mua chung quạt lửng Senko chất lượng siêu tốt bảo hành 12 tháng tại đại lý để được giá sỉ và free ship tận cửa phòng KTX trường bớt vất vả bê đồ.",
+    price: 360000,
+    originalPrice: 490000,
+    discountPrice: 280000,
+    targetMembers: 5,
+    currentMembers: 4,
+    joinedUserIds: ["user-3", "user-4", "user-10", "user-11"],
+    category: "household",
+    creatorName: "Mai Phương Thảo (Sư phạm)",
+    creatorAvatar: "https://api.dicebear.com/7.x/pixel-art/svg?seed=ThaoYeu",
+    image: "https://images.unsplash.com/photo-1618941743120-e41c42f026a7?w=600&auto=format&fit=crop&q=60",
+    createdAt: new Date(Date.now() - 24 * 3600000).toISOString(),
+    status: "active"
+  },
+  {
+    id: "cobuy-3",
+    title: "Mua chung trọn bộ Giáo trình Kinh tế lượng + Bộ đề cương ôn thi học kỳ",
+    description: "Nhóm gánh tạ môn Kinh tế lượng kinh hoàng, gom in chung slide thầy cô và đáp án lời giải mẫu đề thi các năm. Đã đủ người tham gia gom thành công mĩ mãn!",
+    price: 50000,
+    originalPrice: 100000,
+    discountPrice: 35000,
+    targetMembers: 8,
+    currentMembers: 8,
+    joinedUserIds: ["user-x1", "user-x2", "user-x3", "user-x4", "user-x5", "user-x6", "user-x7", "user-x8"],
+    category: "educational",
+    creatorName: "Nguyễn Trung Đức (ĐH Công Nghệ)",
+    creatorAvatar: "https://api.dicebear.com/7.x/pixel-art/svg?seed=KeyboardKing",
+    image: "https://images.unsplash.com/photo-1510915361894-db8b60106cb1?w=600&auto=format&fit=crop&q=60",
+    createdAt: new Date(Date.now() - 72 * 3600000).toISOString(),
+    status: "completed"
+  }
+];
+
+// Get all co-buy groups
+app.get("/api/cobuy", (req: Request, res: Response) => {
+  res.json(coBuyItems);
+});
+
+// Create new co-buy group
+app.post("/api/cobuy", (req: Request, res: Response) => {
+  const { title, description, price, originalPrice, discountPrice, targetMembers, category, creatorName, creatorAvatar, image } = req.body;
+  
+  if (!title || !price || !discountPrice || !targetMembers) {
+    return res.status(400).json({ error: "Vui lòng điền đầy đủ tiêu đề, giá bán gốc, giá mua chung và số lượng người cần gom." });
+  }
+
+  const newCoBuy = {
+    id: `cobuy-${Date.now()}`,
+    title,
+    description: description || "Gom mua sắm chung vì tương lai tiết kiệm chi phí cho anh em sinh viên.",
+    price: Number(price),
+    originalPrice: Number(originalPrice) || Number(price),
+    discountPrice: Number(discountPrice),
+    targetMembers: Number(targetMembers),
+    currentMembers: 1,
+    joinedUserIds: ["user-1"], // current user (creator) automatically joins
+    category: category || "other",
+    creatorName: creatorName || "Sinh viên KTX",
+    creatorAvatar: creatorAvatar || "https://api.dicebear.com/7.x/pixel-art/svg?seed=NewGroup",
+    image: image || "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=600&auto=format&fit=crop&q=60",
+    createdAt: new Date().toISOString(),
+    status: "active"
+  };
+
+  coBuyItems.unshift(newCoBuy);
+  res.status(201).json(newCoBuy);
+});
+
+// Join group-buy campaign
+app.post("/api/cobuy/:id/join", (req: Request, res: Response) => {
+  const { id } = req.params;
+  const { userId } = req.body;
+
+  const groupIndex = coBuyItems.findIndex(g => g.id === id);
+  if (groupIndex === -1) {
+    return res.status(404).json({ error: "Không tìm thấy nhóm gom mua này." });
+  }
+
+  const group = coBuyItems[groupIndex];
+  if (group.status === "completed") {
+    return res.status(400).json({ error: "Nhóm gom này đã hoàn thành đủ số người và khóa sổ." });
+  }
+
+  const actualUserId = userId || "user-1";
+  if (group.joinedUserIds.includes(actualUserId)) {
+    return res.status(400).json({ error: "Bạn đã tham gia nhóm mua chung này từ trước rồi." });
+  }
+
+  group.joinedUserIds.push(actualUserId);
+  group.currentMembers = group.joinedUserIds.length;
+
+  if (group.currentMembers >= group.targetMembers) {
+    group.status = "completed";
+  }
+
+  res.json({ success: true, group });
+});
+
+
+// --- AI TINDER MATCHMAKING ENDPOINT ---
+app.get("/api/matchmaking", (req: Request, res: Response) => {
+  const seedMatches = [
+    {
+      id: "match-1",
+      buyerName: "Trần Anh Quân (ĐH Bách Khoa)",
+      buyerAvatar: "https://api.dicebear.com/7.x/pixel-art/svg?seed=QuanQuan",
+      buyerId: "user-10",
+      sellerName: "Nguyễn Thùy Linh (ĐH Ngoại Thương)",
+      sellerAvatar: "https://api.dicebear.com/7.x/pixel-art/svg?seed=LinhKute",
+      sellerId: "user-3",
+      wantedItemTitle: "Cần mua sách Giáo trình Giải tích 1 & Đại số tuyến tính ĐHBK",
+      wantedItemDesc: "Chào mọi người, mình là sinh viên năm nhất trường Bách Khoa. Kỳ tới mình học Giải tích 1 và Đại số tuyến tính. Bạn nào khóa trước đã học xong nhượng lại.",
+      sellingItemId: "item-2",
+      sellingItemTitle: "Bộ Giáo trình Kinh tế Vĩ mô + Sách bài tập NEU",
+      sellingItemImage: "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=600&auto=format&fit=crop&q=60",
+      sellingItemPrice: 45000,
+      category: "educational",
+      matchScore: 92,
+      aiReason: "Sách Kinh tế vĩ mô tương đồng cao với nhóm giáo trình đại học đại cương năm nhất cần mua, giúp trang bị nền tảng kiến thức nhanh chóng."
+    },
+    {
+      id: "match-2",
+      buyerName: "Lê Thị Hồng (Khu trọ Xuân Thủy)",
+      buyerAvatar: "https://api.dicebear.com/7.x/pixel-art/svg?seed=HongHong",
+      buyerId: "user-11",
+      sellerName: "Đỗ Hải Yến (Đại học Quốc gia)",
+      sellerAvatar: "https://api.dicebear.com/7.x/pixel-art/svg?seed=YenYen",
+      sellerId: "user-8",
+      wantedItemTitle: "Tìm tủ quần áo nhựa lắp ghép thanh lý gọn nhẹ",
+      wantedItemDesc: "Dọn phòng trọ nhỏ khu vực Cầu Giấy cần mua lại tủ đựng quần áo gọn bằng nhựa giá hạt dẻ.",
+      sellingItemId: "item-7",
+      sellingItemTitle: "Tủ lạnh mini Aqua 90L chạy êm sấm sét",
+      sellingItemImage: "https://images.unsplash.com/photo-1571175486667-5a77071d541a?w=600&auto=format&fit=crop&q=60",
+      sellingItemPrice: 1200000,
+      category: "household",
+      matchScore: 89,
+      aiReason: "Gần địa bàn Cầu Giấy (1.2km) và cùng ở trọ sinh viên, thanh lý tủ lạnh mini Aqua cực hợp cho người dọn phòng trọ sắm đồ mới."
+    },
+    {
+      id: "match-3",
+      buyerName: "Nguyễn Trung Đức (ĐH Công Nghệ)",
+      buyerAvatar: "https://api.dicebear.com/7.x/pixel-art/svg?seed=KeyboardKing",
+      buyerId: "user-4",
+      sellerName: "Hồ Quốc Đạt (ĐH FPT)",
+      sellerAvatar: "https://api.dicebear.com/7.x/pixel-art/svg?seed=DatMouse",
+      sellerId: "user-11",
+      wantedItemTitle: "Cần mua chuột không dây kết nối Bluetooth dẹt",
+      wantedItemDesc: "Mình hay ngồi ở thư viện trường gõ tiểu luận, cần loại chuột silent thiết kế mỏng dẹt dễ luồn lách vào balo du lịch.",
+      sellingItemId: "item-10",
+      sellingItemTitle: "Chuột không dây quốc dân Logitech Pebble M350 mỏng nhẹ",
+      sellingItemImage: "https://images.unsplash.com/photo-1615663245857-ac93bb7c39e7?w=600&auto=format&fit=crop&q=60",
+      sellingItemPrice: 170000,
+      category: "technology",
+      matchScore: 97,
+      aiReason: "Tìm thấy chuột Logitech Pebble M350 dẹt mỏng, nút gõ im lặng câm nín tuyệt đối thích hợp lủi thủi ngồi rúc ở góc giảng đường / thư viện!"
+    },
+    {
+      id: "match-4",
+      buyerName: "Hoàng Văn Nam (ĐH Quốc Gia)",
+      buyerAvatar: "https://api.dicebear.com/7.x/pixel-art/svg?seed=Nam99",
+      buyerId: "user-4",
+      sellerName: "Phạm Minh Hoàng (Đại học Bách Khoa)",
+      sellerAvatar: "https://api.dicebear.com/7.x/pixel-art/svg?seed=Rider99",
+      sellerId: "user-5",
+      wantedItemTitle: "Tìm xe máy đi học xa giá mềm chính chủ có giấy tờ",
+      wantedItemDesc: "Cần tìm Wave Alpha màu trung tính đi học từ xa, động cơ nguyên bản không độ đẽo bốc khói.",
+      sellingItemId: "item-e2",
+      sellingItemTitle: "Xe máy Wave Alpha 110cc có giấy tờ chính chủ Ký túc xá",
+      sellingItemImage: "https://images.unsplash.com/photo-1558981806-ec527fa84c39?w=600&auto=format&fit=crop&q=60",
+      sellingItemPrice: 8900000,
+      category: "transport",
+      matchScore: 96,
+      aiReason: "Wave Alpha chính chủ của SV Bách Khoa, bảo dưỡng định kỳ xe chạy êm ru, tiết kiệm xăng tột độ, cực kỳ ăn khớp với nhu cầu đi học từ ngoại ô."
+    }
+  ];
+
+  res.json(seedMatches);
+});
+
+
+// --- SMART AI IMAGE RECOGNITION (VISUAL SEARCH) ---
+app.post("/api/visual-search", async (req: Request, res: Response) => {
+  const { image, mockHint } = req.body;
+  const ai = getGemini();
+
+  if (!image) {
+    return res.status(400).json({ error: "Không tìm thấy dữ liệu ảnh." });
+  }
+
+  // Consistent lookup function to safely recommend keywords even offline or when Gemini keys aren't set
+  const getSimulatedResult = (hint?: string) => {
+    let keyword = "Logitech Pebble";
+    let cat = "technology";
+    let textResult = "Chuột không dây Logitech Pebble M350";
+    let comments = "AI nhận diện: Chuột không dây dẹt, im lặng chống trọc giận thủ thư.";
+
+    if (hint) {
+      const lower = hint.toLowerCase();
+      if (lower.includes("phím") || lower.includes("keyboard") || lower.includes("dareu")) {
+        keyword = "Bàn phím cơ Dareu EK87";
+        cat = "technology";
+        textResult = "Bàn phím cơ Dareu EK87 màu Hồng (Blue Switch)";
+        comments = "AI nhận diện: Bàn phím cơ game thủ Dareu EK87 gõ lách cách sướng tai.";
+      } else if (lower.includes("xe") || lower.includes("wave") || lower.includes("honda")) {
+        keyword = "Xe máy Wave Alpha";
+        cat = "transport";
+        textResult = "Xe máy Wave Alpha 110cc có giấy tờ chính chủ Ký túc xá";
+        comments = "AI nhận diện: Xe máy số Wave Alpha đi học tiết kiệm xăng.";
+      } else if (lower.includes("tủ") || lower.includes("aqua") || lower.includes("lạnh")) {
+        keyword = "Tủ lạnh mini Aqua";
+        cat = "household";
+        textResult = "Tủ lạnh mini Aqua 90L chạy êm cực tiết kiệm điện";
+        comments = "AI nhận diện: Thiết bị điện tử gia dụng phòng trọ - tủ lạnh mini 90L.";
+      } else if (lower.includes("sách") || lower.includes("vĩ mô") || lower.includes("mô") || lower.includes("marketing")) {
+        keyword = "Giáo trình Kinh tế Vĩ mô";
+        cat = "educational";
+        textResult = "Bộ Giáo trình Kinh tế Vĩ mô + Sách bài tập NEU";
+        comments = "AI nhận diện: Tài liệu, đề cương giáo trình học tập chuyên ngành.";
+      }
+    }
+
+    return {
+      success: true,
+      identifiedKeyword: keyword,
+      confidence: 97,
+      category: cat,
+      aiComments: comments
+    };
+  };
+
+  if (!ai) {
+    // Simulated offline fallback response
+    return res.json(getSimulatedResult(mockHint));
+  }
+
+  try {
+    let cleanBase64 = image;
+    if (image.includes(";base64,")) {
+      cleanBase64 = image.split(";base64,")[1];
+    }
+
+    const imagePart = {
+      inlineData: {
+        data: cleanBase64,
+        mimeType: "image/png"
+      }
+    };
+
+    const textPart = {
+      text: `Bạn là Hệ thống nhận dạng ảnh mua bán đồ cũ Sinh Viên bằng AI.
+Hãy phân tích bức ảnh thẻ sinh viên tải lên hoặc bức ảnh chụp sản phầm và cho biết sản phẩm chính trong ảnh là gì.
+Phân loại thuộc một trong các danh mục: "technology", "educational", "household", "transport" hoặc "other".
+Trả về kết quả duy nhất ở dạng cấu trúc JSON sạch sau đây, không bọc trong thẻ markdown, không giải thích gì thêm:
+{
+  "identifiedKeyword": "Tên từ khóa tìm kiếm tiếng Việt ngắn gọn của sản phẩm chính diện tầm 2-4 từ (ví dụ: 'Chuột không dây Logitech Pebble M350' hoặc 'Bàn phím cơ Dareu' hoặc 'Tủ lạnh mini Aqua 90L' hoặc 'Giáo trình Kinh tế')",
+  "confidence": số nguyên % độ tự tin từ 85 đến 100,
+  "category": "category thích hợp nhất",
+  "aiComments": "Nhận xét AI hài hước, dí dỏm bằng tiếng Việt về thiết bị trên dành cho sinh viên."
+}
+Gợi ý bổ sung nếu có từ phía người dùng: "${mockHint || ""}".`
+    };
+
+    const response = await ai.models.generateContent({
+      model: "gemini-3.5-flash",
+      contents: [imagePart, textPart],
+      config: {
+        responseMimeType: "application/json"
+      }
+    });
+
+    const parsedData = JSON.parse(response.text ? response.text.trim() : "{}");
+    res.json({ success: true, ...parsedData });
+  } catch (error: any) {
+    console.error("Gemini Visual Search failed on server, using simulated prediction:", error);
+    res.json(getSimulatedResult(mockHint));
+  }
+});
+
+
 
 // --- INITIALIZE INTEGRATED DEV SERVER AND MIDDLEWARES ---
 

@@ -9,7 +9,7 @@ import StudentVerifyModal from "./components/StudentVerifyModal";
 import ChatWorkspace from "./components/ChatWorkspace";
 import CartModal from "./components/CartModal";
 import InvoiceModal from "./components/InvoiceModal";
-import { HelpCircle, Star, ShieldCheck, Sparkles, MessageSquare, Tag, LayoutGrid, Eye, ArrowLeft, X, Heart } from "lucide-react";
+import { HelpCircle, Star, ShieldCheck, Sparkles, MessageSquare, Tag, LayoutGrid, Eye, ArrowLeft, X, Heart, Camera, Coins } from "lucide-react";
 
 const INITIAL_SEED_ITEMS: Item[] = [
   {
@@ -124,10 +124,37 @@ const INITIAL_SEED_ITEMS: Item[] = [
   }
 ];
 
+const INITIAL_WANTED_ITEMS: WantedItem[] = [
+  {
+    id: "wanted-1",
+    title: "Cần mua sách Giáo trình Giải tích 1 & Đại số tuyến tính ĐHBK",
+    description: "Chào mọi người, mình là sinh viên năm nhất trường Bách Khoa. Kỳ tới mình học Giải tích 1 và Đại số tuyến tính. Bạn nào khóa trước đã học xong và có sách cũ muốn nhượng lại kèm theo đề cương ôn thi hay tài liệu liên quan thì nhắn mình nhé!",
+    budgetMin: 30000,
+    budgetMax: 80000,
+    category: "educational",
+    studentId: "user-10",
+    studentName: "Trần Anh Quân",
+    isVerifiedStudent: true,
+    createdAt: new Date(Date.now() - 10 * 3600000).toISOString()
+  },
+  {
+    id: "wanted-2",
+    title: "Tìm thuê hoặc mua lại tủ quần áo nhựa lắp ghép thanh lý",
+    description: "Mình mới dọn ra ở riêng phòng trọ nhỏ khu vực Cầu Giấy cần tìm mua lại tủ quần áo bằng nhựa (loại lắp ghép hoặc tủ Duy Tân cũng được). Giá hạt dẻ sinh viên thôi ạ. Mình tự qua chở được quanh mạn Xuân Thủy, Cầu Giấy nhé.",
+    budgetMin: 100000,
+    budgetMax: 250000,
+    category: "household",
+    studentId: "user-11",
+    studentName: "Lê Thị Hồng",
+    isVerifiedStudent: false,
+    createdAt: new Date(Date.now() - 36 * 3600000).toISOString()
+  }
+];
+
 export default function App() {
   // State elements
   const [items, setItems] = useState<Item[]>(INITIAL_SEED_ITEMS);
-  const [wantedItems, setWantedItems] = useState<WantedItem[]>([]);
+  const [wantedItems, setWantedItems] = useState<WantedItem[]>(INITIAL_WANTED_ITEMS);
   const [chats, setChats] = useState<Chat[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [activeTab, setActiveTab] = useState<string>("products"); // 'products' | 'wanted'
@@ -185,10 +212,13 @@ export default function App() {
       const res = await fetch("/api/wanted");
       if (res.ok) {
         const data = await res.json();
-        setWantedItems(data);
+        setWantedItems(data && data.length > 0 ? data : INITIAL_WANTED_ITEMS);
+      } else {
+        setWantedItems(INITIAL_WANTED_ITEMS);
       }
     } catch (e) {
       console.error("Failed to load search listings:", e);
+      setWantedItems(INITIAL_WANTED_ITEMS);
     }
   };
 
@@ -348,6 +378,56 @@ export default function App() {
     }
   };
 
+  // Image visual search state & helpers
+  const [isCameraModalOpen, setIsCameraModalOpen] = useState(false);
+  const [isScanning, setIsScanning] = useState(false);
+  const [scanningImage, setScanningImage] = useState<string | null>(null);
+  const [scanConfidence, setScanConfidence] = useState(0);
+
+  const handleImageSearch = async (base64Image: string, mockHint?: string) => {
+    setIsScanning(true);
+    setScanningImage(base64Image);
+    setScanConfidence(20);
+    
+    // Simulate confidence ticker
+    const timer = setInterval(() => {
+      setScanConfidence((prev) => (prev < 90 ? prev + 14 : prev));
+    }, 150);
+
+    try {
+      const res = await fetch("/api/visual-search", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ image: base64Image, mockHint })
+      });
+
+      if (res.ok) {
+        const data = await res.json();
+        clearInterval(timer);
+        setScanConfidence(data.confidence || 98);
+
+        setTimeout(() => {
+          setIsScanning(false);
+          setScanningImage(null);
+          setIsCameraModalOpen(false);
+
+          // Autofill the search bar
+          const identifiedText = data.identifiedKeyword || "Logitech Pebble";
+          setSearchTerm(identifiedText);
+          
+          // Switch to products tab
+          setActiveTab("products");
+          
+          window.alert(`🔍 AI trích xuất hình ảnh thành công!\n👉 Vật phẩm: ${identifiedText}\n👉 Tin cậy: ${data.confidence || 98}%\n💬 Ý kiến AI: "${data.aiComments}"\n\nHệ thống đã tự động gõ chữ và lọc tìm các sản phẩm tương thích cho bạn nhen!`);
+        }, 1200);
+      }
+    } catch (e) {
+      clearInterval(timer);
+      console.error(e);
+      setIsScanning(false);
+    }
+  };
+
   // Helper formattings
   const formatPrice = (num: number) => {
     return num.toLocaleString("vi-VN") + " đ";
@@ -369,6 +449,7 @@ export default function App() {
         chatsCount={chats.length}
         cartCount={cart.length}
         onOpenCart={() => setIsCartOpen(true)}
+        onOpenCameraModal={() => setIsCameraModalOpen(true)}
       />
 
       {/* Main app grid content area */}
@@ -435,6 +516,14 @@ export default function App() {
                 // To response with offer, let's create a simulated offer prompt in chat to seller!
                 // We find or spawn a custom room instantly for cooperation
                 setIsChatWorkspaceOpen(true);
+              }}
+              onStartMatchChat={(itemId) => {
+                const item = items.find(it => it.id === itemId);
+                if (item) {
+                  handleStartChat(item);
+                } else {
+                  setIsChatWorkspaceOpen(true);
+                }
               }}
               currentUser={currentUser}
             />
@@ -667,6 +756,105 @@ export default function App() {
           onClose={() => setInvoiceItems(null)}
           onPaymentSuccess={handlePaymentSuccess}
         />
+      )}
+
+      {/* 7. AI VISUAL IMAGE SEARCH OVERLAY */}
+      {isCameraModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fade-in">
+          <div className="bg-white rounded-3xl border-2 border-indigo-200 p-6 max-w-lg w-full relative space-y-4 shadow-2xl">
+            
+            <button
+              onClick={() => setIsCameraModalOpen(false)}
+              className="absolute top-4 right-4 text-gray-400 hover:text-gray-700 font-bold transition-all p-1.5 cursor-pointer rounded-full hover:bg-gray-100"
+            >
+              <X className="h-5 w-5" />
+            </button>
+
+            <div className="text-center space-y-1">
+              <div className="mx-auto h-12 w-12 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                <Camera className="h-6 w-6 text-indigo-600 animate-pulse" />
+              </div>
+              <h3 className="text-sm font-black text-gray-900 uppercase tracking-wide">Tìm kiếm bằng hình ảnh (AI Smart Lens)</h3>
+              <p className="text-xs text-gray-500">Tải ảnh sản phẩm lên để AI tự động điền chữ và rà soát các sản phẩm tương thích nhen!</p>
+            </div>
+
+            {/* Scan box area */}
+            <div className="relative border-4 border-dashed border-gray-250 hover:border-indigo-400 transition-colors rounded-2xl p-6 bg-gray-50 flex flex-col items-center justify-center min-h-[200px] overflow-hidden">
+              
+              {isScanning ? (
+                <div className="flex flex-col items-center justify-center gap-3">
+                  {/* Glowing laser bar scanned */}
+                  <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-indigo-500 to-pink-500 shadow-md shadow-indigo-400 animate-bounce z-20" />
+                  
+                  {scanningImage ? (
+                    <img src={scanningImage} alt="Scanning" className="h-28 object-contain rounded-xl opacity-75 animate-pulse" />
+                  ) : (
+                    <div className="text-center space-y-2">
+                      <Sparkles className="h-8 w-8 text-pink-500 animate-spin mx-auto" />
+                      <p className="text-xs font-bold text-indigo-700 animate-pulse">AI đang thẩm duyệt dữ liệu sản phẩm...</p>
+                    </div>
+                  )}
+                  <p className="text-[11px] font-bold text-gray-500 font-mono mt-2">Xác xuất khớp dạng: {scanConfidence}%</p>
+                </div>
+              ) : (
+                <div 
+                  className="text-center space-y-3 cursor-pointer" 
+                  onClick={() => document.getElementById("hidden-file-input-app")?.click()}
+                >
+                  <p className="text-3xl">📸</p>
+                  <p className="text-xs font-black text-indigo-650 hover:underline">Ấn vào đây hoặc thả ảnh vào đây</p>
+                  <p className="text-[9.5px] text-gray-400 font-semibold uppercase tracking-widest font-mono">Bổ trợ mọi dòng ảnh chụp</p>
+                </div>
+              )}
+
+              <input
+                id="hidden-file-input-app"
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file) {
+                    const reader = new FileReader();
+                    reader.onload = () => {
+                      if (typeof reader.result === "string") {
+                        handleImageSearch(reader.result);
+                      }
+                    };
+                    reader.readAsDataURL(file);
+                  }
+                }}
+              />
+            </div>
+
+            {/* Simulated preset quick options */}
+            <div className="space-y-1.5 pt-1">
+              <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest font-mono block">Chọn ảnh mẫu để test nhanh siêu phẩm:</span>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                {[
+                  { name: "Cần tìm Logitech Pebble", query: "Logitech Pebble", label: "🖱️ Chuột Sành Điệu" },
+                  { name: "Cần tìm Bàn phím Dareu", query: "Dareu EK87", label: "🎹 Phím Dareu" },
+                  { name: "Cần mua Wave Alpha", query: "Wave Alpha", label: "🏍️ Xe Wave SV" },
+                  { name: "Cần mua Giáo trình", query: "Giáo trình Kinh tế Vĩ mô", label: "📚 Sách Vĩ Mô" },
+                  { name: "Cần mua Tủ đựng đồ", query: "Tủ nhựa Duy Tân", label: "🚪 Tủ Quần Áo" }
+                ].map((sample, key) => (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => {
+                      const mockBase = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=";
+                      handleImageSearch(mockBase, sample.query);
+                    }}
+                    className="rounded-xl border border-indigo-150/80 bg-indigo-50/20 py-2 px-1 text-[11px] font-black text-indigo-850 hover:bg-indigo-100/40 hover:border-indigo-300 transition-all cursor-pointer text-center"
+                  >
+                    {sample.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+          </div>
+        </div>
       )}
 
     </div>

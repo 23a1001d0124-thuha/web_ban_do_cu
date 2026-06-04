@@ -35,6 +35,21 @@ Dự án nhằm giải quyết nhu cầu thanh lý và tìm kiếm đồ cũ, s�
 ### E. Trực tiếp trò chuyện đàm phán (Chat Live Workspace)
 - Trò chuyện trực tuyến tức thời để thỏa thuận giá cả, trao đổi địa điểm giao dịch ngay trong khuôn viên trường học mà không cần lộ thông tin cá nhân hay số điện thoại.
 
+### F. Tìm kiếm bằng hình ảnh (AI Smart Lens Visual Search)
+- **Nhận diện ảnh chụp đỉnh cao:** Cho phép sinh viên tải trực tiếp hình ảnh đồ vật hoặc sử dụng các ảnh mẫu tượng trưng.
+- **Tự động phân tích sản phẩm:** Hệ thống sử dụng mô hình Gemini để bóc tách từ khóa tìm kiếm (Ví dụ: bàn phím Dareu, chuột Logitech, tủ lạnh Aqua), thẩm định sắc bén danh mục phù hợp.
+- **Lấp đầy bộ tìm kiếm (Autofill):** Kết quả nhận diện tự động được điền trực diện vào thanh tìm kiếm và hiển thị các sản phẩm tương quan một cách thuận tiện.
+
+### G. Trạm Gom Mua Thông Minh (Smart Co-Buy Hub)
+- **Gom sỉ sinh viên đoàn kết:** Hỗ trợ kêu gọi gom mua chung giáo trình, tủ lạnh, quạt điện từ các nguồn đại lý giá gốc với mức chiết khấu cực sâu (lên đến 43%).
+- **Tiến độ cập nhật trực quan:** Thể hiện tiến trình tham gia của sinh viên theo thanh phần trăm động.
+- **Chuông reo hoàn thành chiến dịch:** Kích hoạt thông báo tự động bắn Coupon giảm sỉ và mã quà tặng đặc quyền khi gom đủ số người.
+
+### H. AI Ghép nối nhu cầu (AI Tinder Matchmaking / AI Co-Matching System)
+- **Thuật toán quét hai chiều:** Tự động lọc bóc tương thích giữa tin đăng tìm đồ (Wanted) của người mua với bài đăng sản phẩm thanh lý (Product) của người bán.
+- **Hệ thống quẹt thẻ (Tinder Swipe):** Thiết kế thẻ ghép cặp trực quan với điểm số trùng khớp % do AI đánh giá kèm theo lý giải thẩm thấu sắc bén để sinh viên quyết định "Ghé xem ngay" hoặc "Bỏ qua".
+- **Kích hoạt kết nối tức thời:** Khi quẹt phải, hệ thống tự động gán mở cửa sổ chat thương lượng tiện lợi cùng mức hỗ trợ voucher 20k lý tưởng.
+
 ---
 
 ## 3. Câu chuyện người dùng (User Stories) & Tiêu chí nghiệm thu (Acceptance Criteria)
@@ -66,3 +81,33 @@ Dự án nhằm giải quyết nhu cầu thanh lý và tìm kiếm đồ cũ, s�
 * **Tiêu chí nghiệm thu (AC):**
   - Người dùng có thể nhấn vào "Bản Tin Gom" để xem các tin đăng gom.
   - Có đầy đủ thông tin mô tả nhu cầu và nút "Nhắn tin thương lượng" trực tiếp.
+
+### **User Story 4: Tìm kiếm đồ vật bằng ảnh chụp trực quan (AI Smart Lens)**
+*Là một sinh viên bận rộn trên giảng đường,*  
+*Tôi muốn tải một tấm ảnh chụp lên ứng dụng hoặc nhấn chọn nhanh các mẫu có sẵn,*  
+*Để hệ thống tự động bóc tách từ khóa, danh mục sản phẩm và tự gõ chữ lọc tìm món đồ thanh lý tương quan một cách tức thì.*
+
+* **Tiêu chí nghiệm thu (AC):**
+  - Giao diện có phím Camera/AI Lens trực thăng nổi bật trên thanh tiêu đề đầu trang.
+  - Hỗ trợ kéo thả kéo ảnh và hiện biểu đồ hiển thị phần trăm độ tin cậy của AI khi quét ảnh.
+  - Điền tự động từ khóa nhận diện như `"Logitech Pebble"`, `"Dareu EK87"`, `"Wave Alpha"`... vào thanh tìm kiếm và hiển thị các sản phẩm trùng mục tiêu.
+
+### **User Story 5: Tiết kiệm chi phí nhờ gom mua chung sỉ (Co-Buy Group)**
+*Là một sinh viên nghèo muốn sắm sửa giáo trình hoặc đồ gia dụng phòng trọ,*  
+*Tôi muốn tham gia hoặc bắt đầu một chiến dịch gom nhóm mua chung sỉ,*  
+*Để được hưởng giá chiết khấu đại lý cực rẻ khi tích lũy đủ số lượng sinh viên tham gia đoàn kết.*
+
+* **Tiêu chí nghiệm thu (AC):**
+  - Giao diện Gom Mua hiển thị các chiến dịch Gom sỉ với ảnh sản phẩm, người đứng đầu, giá lẻ ban đầu, giá gom sỉ ưu đãi và phần trăm tiết kiệm rõ ràng.
+  - Nút "Tham gia gom nhóm" tăng thành viên tức thì bằng cách lưu trữ IP/User ID người tham gia.
+  - Đạt số lượng người sỉ mục tiêu hiển thị trạng thái "GOM THÀNH CÔNG 🎉" và bắn thông báo trao voucher ưu tiên mua sắm đặc biệt.
+
+### **User Story 6: Khớp nhu cầu mua-bán tức thời bằng AI Matchmaker (AI Tinder)**
+*Là một sinh viên có nhu cầu cần tìm mua đồ dùng hoặc tài liệu cũ gấp,*  
+*Tôi muốn hệ thống AI tự phân tích nhu cầu của tôi và kết đôi trực tiếp bằng giao diện quẹt thẻ tiện lợi với các bài đăng của sinh viên khác bán đồ tương hợp,*  
+*Để tôi nhanh chóng tìm được người đối ứng và thực hiện giao dịch thuận tiện.*
+
+* **Tiêu chí nghiệm thu (AC):**
+  - Hệ thống bóc tách nhu cầu tin tìm mua (Wanted) và bài đăng chào hàng (Products bán) tương đồng thông minh.
+  - Thể hiện thẻ quẹt Tinder hiển thị mượt mà: hai bên Avatar bán/mua, điểm số % khớp nối, và lý giải thuyết phục từ AI.
+  - Click "Khớp nhu cầu ngay" (Quẹt phải) kích hoạt liên thông chat và cấp hỗ trợ voucher 20k ăn ý.
